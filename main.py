@@ -1,3 +1,5 @@
+pygame.mixer.init()
+
 import pygame
 from game.game_engine import GameEngine
 
@@ -31,6 +33,10 @@ def main():
         engine.handle_input()
         engine.update()
         engine.render(SCREEN)
+        engine.render(SCREEN)
+        engine.check_game_over(SCREEN)   # <-- new line
+        pygame.display.flip()
+
 
         pygame.display.flip()
         clock.tick(FPS)

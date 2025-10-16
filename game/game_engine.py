@@ -10,6 +10,8 @@ class GameEngine:
     def __init__(self, width, height):
         self.width = width
         self.height = height
+        self.winning_score = 5  # default winning score
+
         self.paddle_width = 10
         self.paddle_height = 100
 
@@ -46,10 +48,63 @@ class GameEngine:
         pygame.draw.rect(screen, WHITE, self.player.rect())
         pygame.draw.rect(screen, WHITE, self.ai.rect())
         pygame.draw.ellipse(screen, WHITE, self.ball.rect())
-        pygame.draw.aaline(screen, WHITE, (self.width//2, 0), (self.width//2, self.height))
+        pygame.draw.aaline(screen, WHITE, (self.width // 2, 0), (self.width // 2, self.height))
 
         # Draw score
         player_text = self.font.render(str(self.player_score), True, WHITE)
         ai_text = self.font.render(str(self.ai_score), True, WHITE)
-        screen.blit(player_text, (self.width//4, 20))
-        screen.blit(ai_text, (self.width * 3//4, 20))
+        screen.blit(player_text, (self.width // 4, 20))
+        screen.blit(ai_text, (self.width * 3 // 4, 20))
+
+    def check_game_over(self, screen):
+        winner = None
+        if self.player_score >= self.winning_score:
+            winner = "Player Wins!"
+        elif self.ai_score >= self.winning_score:
+            winner = "AI Wins!"
+
+        if winner:
+            # Show winner
+            screen.fill((0, 0, 0))
+            text = self.font.render(winner, True, WHITE)
+            text_rect = text.get_rect(center=(self.width // 2, self.height // 2 - 50))
+            screen.blit(text, text_rect)
+
+            # Show replay options
+            options = [
+                "Press 3 for Best of 3",
+                "Press 5 for Best of 5",
+                "Press 7 for Best of 7",
+                "Press ESC to Exit"
+            ]
+            for i, option in enumerate(options):
+                opt_text = self.font.render(option, True, WHITE)
+                opt_rect = opt_text.get_rect(center=(self.width // 2, self.height // 2 + i * 40))
+                screen.blit(opt_text, opt_rect)
+
+            pygame.display.flip()
+
+            waiting = True
+            while waiting:
+                for event in pygame.event.get():
+                    if event.type == pygame.QUIT:
+                        pygame.quit()
+                        exit()
+                    if event.type == pygame.KEYDOWN:
+                        if event.key == pygame.K_3:
+                            self.winning_score = 3
+                            waiting = False
+                        elif event.key == pygame.K_5:
+                            self.winning_score = 5
+                            waiting = False
+                        elif event.key == pygame.K_7:
+                            self.winning_score = 7
+                            waiting = False
+                        elif event.key == pygame.K_ESCAPE:
+                            pygame.quit()
+                            exit()
+
+            # Reset for new game
+            self.player_score = 0
+            self.ai_score = 0
+            self.ball.reset()
